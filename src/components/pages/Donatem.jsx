@@ -1,7 +1,8 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 const Donatem = () => {
   const containerRef = useRef(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     // Inject the Click&Pledge Custom Element
@@ -181,6 +182,7 @@ const Donatem = () => {
         border-radius: 8px !important;
         font-size: 14px !important;
         font-weight: 600 !important;
+        cursor: pointer !important;
         transition: all 0.2s ease !important;
       }
       .custom-amount-wrap {
@@ -370,23 +372,9 @@ const Donatem = () => {
         box-shadow: none !important;
       }
 
-      /* Hide unwanted Billing fields in Credit Card section */
-      .form-field:has(#cnp-cc-country),
-      .form-field:has(#cnp-cc-phone),
-      .form-field:has(#cnp-cc-addr),
-      .form-field:has(#cnp-cc-addr2),
-      .form-field:has(#cnp-cc-city),
-      .form-field:has(#cnp-cc-state) {
+      /* Hide only optional Billing fields in Credit Card section (keep Phone, Address, City, State, Country visible so required validation passes) */
+      .form-field:has(#cnp-cc-addr2) {
         display: none !important;
-      }
-
-      .form-row--city {
-        display: block !important;
-      }
-
-      .form-row--city .form-field:has(#cnp-cc-zip) {
-        display: block !important;
-        width: 100% !important;
       }
 
       @media (max-width: 650px) {
@@ -403,13 +391,28 @@ const Donatem = () => {
     `;
 
     const arrangeFormFields = (root) => {
+      // Enable and wire up the "One Time" button so clicking it works and focuses the amount input
+      const recurringBtns = root.querySelectorAll(".cnp-recurring-btn");
+      recurringBtns.forEach((btn) => {
+        if (btn.disabled) {
+          btn.disabled = false;
+          btn.removeAttribute("disabled");
+        }
+        if (!btn.dataset.cnpWired) {
+          btn.dataset.cnpWired = "true";
+          btn.addEventListener("click", () => {
+            recurringBtns.forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            const amountInput = root.querySelector(".custom-amount");
+            if (amountInput) {
+              amountInput.focus();
+            }
+          });
+        }
+      });
+
       const idsToHide = [
-        "cnp-cc-country",
-        "cnp-cc-phone",
-        "cnp-cc-addr",
-        "cnp-cc-addr2",
-        "cnp-cc-city",
-        "cnp-cc-state"
+        "cnp-cc-addr2"
       ];
 
       idsToHide.forEach((id) => {
@@ -417,26 +420,17 @@ const Donatem = () => {
         if (input) {
           const field = input.closest(".form-field");
           if (field) {
-            field.style.setProperty("display", "none", "important");
-          } else {
+            if (field.style.getPropertyValue("display") !== "none") {
+              field.style.setProperty("display", "none", "important");
+            }
+          } else if (input.style.getPropertyValue("display") !== "none") {
             input.style.setProperty("display", "none", "important");
           }
         }
       });
-
-      const zipInput = root.getElementById ? root.getElementById("cnp-cc-zip") : root.querySelector("#cnp-cc-zip");
-      if (zipInput) {
-        const zipField = zipInput.closest(".form-field");
-        if (zipField) {
-          zipField.style.setProperty("display", "block", "important");
-          zipField.style.setProperty("width", "100%", "important");
-        }
-        const cityRow = zipInput.closest(".form-row--city");
-        if (cityRow) {
-          cityRow.style.setProperty("display", "block", "important");
-        }
-      }
     };
+
+    let shadowObserver = null;
 
     const injectStylesIntoShadowRoot = () => {
       const el = containerRef.current?.querySelector("clickandpledge-payquickly, .CnPPayQuickly");
@@ -447,22 +441,41 @@ const Donatem = () => {
           styleTag.id = "cnp-custom-overrides";
           styleTag.textContent = shadowStyles;
           el.shadowRoot.appendChild(styleTag);
-        } else if (styleTag.textContent !== shadowStyles) {
-          styleTag.textContent = shadowStyles;
         }
 
-        // Apply dynamic grid placement for fields
+        // Hide React loading skeleton once the form screen has mounted inside Shadow DOM
+        if (el.shadowRoot.querySelector(".donation-unified-screen, .payment-info-screen, .donation-screen")) {
+          setIsLoading(false);
+        }
+
+        // Apply dynamic grid placement & button fixes
         arrangeFormFields(el.shadowRoot);
+
+        // Observe Shadow DOM directly instead of polling indefinitely
+        if (!shadowObserver) {
+          shadowObserver = new MutationObserver(() => {
+            injectStylesIntoShadowRoot();
+          });
+          shadowObserver.observe(el.shadowRoot, { childList: true, subtree: true });
+        }
+        return true;
       }
+      return false;
     };
 
-    // Keep checking as Click&Pledge mounts and updates its Shadow DOM
-    const interval = setInterval(injectStylesIntoShadowRoot, 100);
+    // Poll briefly only until shadowRoot is attached, then rely on shadowObserver
+    const interval = setInterval(() => {
+      if (injectStylesIntoShadowRoot() && shadowObserver) {
+        clearInterval(interval);
+      }
+    }, 50);
 
     let observer = null;
     if (containerRef.current) {
       observer = new MutationObserver(() => {
-        injectStylesIntoShadowRoot();
+        if (injectStylesIntoShadowRoot() && shadowObserver) {
+          clearInterval(interval);
+        }
       });
       observer.observe(containerRef.current, { childList: true, subtree: true });
     }
@@ -470,6 +483,7 @@ const Donatem = () => {
     return () => {
       clearInterval(interval);
       if (observer) observer.disconnect();
+      if (shadowObserver) shadowObserver.disconnect();
     };
   }, []);
 
@@ -500,10 +514,38 @@ const Donatem = () => {
           display: block !important;
         }
       `}} />
+      {isLoading && (
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            minHeight: "320px",
+            gap: "14px",
+            color: "#475569",
+            fontSize: "15px",
+            fontWeight: 500,
+          }}
+        >
+          <div
+            style={{
+              width: "38px",
+              height: "38px",
+              border: "3px solid rgba(71, 191, 218, 0.25)",
+              borderTopColor: "#47BFDA",
+              borderRadius: "50%",
+              animation: "donatem-spin 0.8s linear infinite",
+            }}
+          />
+          <span>Loading secure donation form...</span>
+          <style>{`@keyframes donatem-spin { to { transform: rotate(360deg); } }`}</style>
+        </div>
+      )}
       <div 
         ref={containerRef} 
         style={{ 
-          display: "flex", 
+          display: isLoading ? "none" : "flex", 
           justifyContent: "center", 
           alignItems: "center", 
           width: "100%",
