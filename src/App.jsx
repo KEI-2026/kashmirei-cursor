@@ -19,6 +19,7 @@ import AllPrograms from "./components/pages/AllPrograms";
 import HowToApplyPage from "./components/pages/HowToApplyPage";
 import ProgramDetail from "./components/pages/ProgramDetail";
 import Donate from "./components/pages/Donate";
+import Donatecp from "./components/pages/Donatecp";
 import Donate2 from "./components/pages/Donate2";
 import Donatem from "./components/pages/Donatem";
 import ScholarApplication from "./components/pages/ScholarApplication";
@@ -62,6 +63,7 @@ const App = () => {
             <Route path="/for-scholars/how-to-apply" element={<HowToApplyPage />} />
             <Route path="/for-scholars/:id" element={<ProgramDetail />} />
             <Route path="/donate" element={<Donate />} />
+            <Route path="/donatecp" element={<Donatecp />} />
             <Route path="/donate2" element={<Donate2 />} />
             <Route path="/donatem" element={<Donatem />} />
             <Route path="/scholar-application" element={<ScholarApplication />} />

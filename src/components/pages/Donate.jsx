@@ -1,6 +1,9 @@
-import React from "react";
+import React, { useState } from "react";
+import PayQuicklyForm from "../DonatePart/PayQuicklyForm";
 
 const Donate = () => {
+  const [donationMode, setDonationMode] = useState("one-time");
+
   return (
     <div style={{ maxWidth: "1050px", margin: "120px auto 40px", padding: "20px", fontFamily: "sans-serif", color: "#555" }}>
       <style dangerouslySetInnerHTML={{__html: `
@@ -62,6 +65,34 @@ const Donate = () => {
           color: #475569;
           line-height: 1.6;
         }
+        .donate-mode-toggle {
+          display: flex;
+          justify-content: center;
+          gap: 10px;
+          max-width: 520px;
+          margin: 0 auto 22px;
+          padding: 5px;
+          background: #f1f5f9;
+          border-radius: 10px;
+          border: 1px solid #e2e8f0;
+        }
+        .donate-mode-btn {
+          flex: 1;
+          padding: 10px 16px;
+          border: none;
+          border-radius: 7px;
+          font-size: 14px;
+          font-weight: 600;
+          cursor: pointer;
+          background: transparent;
+          color: #475569;
+          transition: all 0.2s ease;
+        }
+        .donate-mode-btn.active {
+          background: #47BFDA;
+          color: #ffffff;
+          box-shadow: 0 2px 6px rgba(71, 191, 218, 0.28);
+        }
       `}} />
 
       <div style={{ textAlign: "center", marginBottom: "35px", lineHeight: "1.6" }}>
@@ -91,8 +122,40 @@ const Donate = () => {
         </div>
       </div>
 
-      <div id="cc" className="embed-container">
-        <iframe src="https://connect.clickandpledge.com/w/Form/b47876eb-7004-44d4-8d6e-e85eca06e133" frameBorder="0" allowFullScreen></iframe>
+      <div id="cc" style={{ marginTop: "30px" }}>
+        <div className="donate-mode-toggle" role="tablist" aria-label="Donation frequency">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={donationMode === "one-time"}
+            className={`donate-mode-btn ${donationMode === "one-time" ? "active" : ""}`}
+            onClick={() => setDonationMode("one-time")}
+          >
+            One-Time Donation
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={donationMode === "recurring"}
+            className={`donate-mode-btn ${donationMode === "recurring" ? "active" : ""}`}
+            onClick={() => setDonationMode("recurring")}
+          >
+            Monthly / Yearly Recurring
+          </button>
+        </div>
+
+        {donationMode === "one-time" ? (
+          <PayQuicklyForm />
+        ) : (
+          <div className="embed-container" style={{ marginTop: "10px" }}>
+            <iframe
+              src="https://connect.clickandpledge.com/w/Form/b47876eb-7004-44d4-8d6e-e85eca06e133"
+              frameBorder="0"
+              allowFullScreen
+              title="Recurring Donation Form"
+            ></iframe>
+          </div>
+        )}
       </div>
     </div>
   );
