@@ -22,6 +22,7 @@ import Donate from "./components/pages/Donate";
 import Donatecp from "./components/pages/Donatecp";
 import Donate2 from "./components/pages/Donate2";
 import Donatem from "./components/pages/Donatem";
+import Donateg from "./components/pages/Donateg";
 import ScholarApplication from "./components/pages/ScholarApplication";
 import GetInvolved from "./components/pages/GetInvolved";
 import FAQ from "./components/pages/FAQ";
@@ -66,6 +67,7 @@ const App = () => {
             <Route path="/donatecp" element={<Donatecp />} />
             <Route path="/donate2" element={<Donate2 />} />
             <Route path="/donatem" element={<Donatem />} />
+            <Route path="/donateg" element={<Donateg />} />
             <Route path="/scholar-application" element={<ScholarApplication />} />
             <Route path="/get-involved" element={<GetInvolved />} />
             <Route path="/our-impact" element={<ScholarStories />} />
