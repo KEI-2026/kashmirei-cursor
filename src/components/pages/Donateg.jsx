@@ -1,7 +1,9 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import PayQuicklyForm from "../DonatePart/PayQuicklyForm";
 
 const Donateg = () => {
+  const [showCheckInfo, setShowCheckInfo] = useState(false);
+
   useEffect(() => {
     const previousTitle = document.title;
     document.title = "Annual Global Fundraiser - 2026";
@@ -25,7 +27,7 @@ const Donateg = () => {
           text-align: center;
           font-weight: bold;
           font-size: 18px;
-          margin-top: 40px;
+          margin-top: 24px;
           margin-bottom: 25px;
           color: #666;
           text-transform: uppercase;
@@ -66,36 +68,38 @@ const Donateg = () => {
 
       <h1 className="donateg-title">Annual Global Fundraiser - 2026</h1>
 
-      <div style={{ textAlign: "center", marginBottom: "35px", lineHeight: "1.6" }}>
-        <p style={{ fontSize: "16px", marginBottom: "20px" }}>
-          Your donations catalyze transformation for high-potential, economically vulnerable youth through modern education and essential resources—from digital tools to soft skills—shaping the next generation of doers, thinkers, and leaders. Young scholars are supported throughout their high school journey and often beyond.
-        </p>
-      </div>
-
       <div className="donate-options-title">
         CONVENIENTLY DONATE USING ONE OF THE SECURE OPTIONS BELOW
       </div>
 
-      <div style={{ textAlign: "center", marginBottom: "15px" }}>
-        <a href="#cc" className="nav-btn">Credit Card</a>
-        <a href="https://www.paypal.com/donate?hosted_button_id=X96DRCSXP9K5G" target="_blank" rel="noopener noreferrer" className="nav-btn">Paypal</a>
-        <a href="#check-address" className="nav-btn">Zelle: Zelle@kashmirei.org</a>
-        <a href="#check-address" className="nav-btn">Check</a>
-      </div>
-
-      <div id="check-address" className="check-address-card">
-        <strong>Donations by Check:</strong> Please make it out to <strong>"Kashmir Education Initiative"</strong> and mail it to:
-        <div style={{ fontWeight: "700", color: "#0f172a", fontSize: "16px", margin: "6px 0" }}>
-          KEI, 113 West Plain St, Wayland, MA 01778, USA
-        </div>
-        <div style={{ fontSize: "13.5px", color: "#64748b" }}>
-          (Please add your email and phone # in the check memo section)
-        </div>
-      </div>
-
-      <div id="cc" style={{ marginTop: "30px" }}>
+      <div id="cc" style={{ marginTop: "20px" }}>
         <PayQuicklyForm />
       </div>
+
+      <div style={{ textAlign: "center", marginTop: "28px", marginBottom: "15px" }}>
+        <a href="https://www.paypal.com/donate?hosted_button_id=X96DRCSXP9K5G" target="_blank" rel="noopener noreferrer" className="nav-btn">Paypal</a>
+        <a href="#check-address" className="nav-btn">Zelle: Zelle@kashmirei.org</a>
+        <button
+          type="button"
+          className="nav-btn"
+          aria-expanded={showCheckInfo}
+          onClick={() => setShowCheckInfo((prev) => !prev)}
+        >
+          Check
+        </button>
+      </div>
+
+      {showCheckInfo && (
+        <div id="check-address" className="check-address-card">
+          <strong>Donations by Check:</strong> Please make it out to <strong>"Kashmir Education Initiative"</strong> and mail it to:
+          <div style={{ fontWeight: "700", color: "#0f172a", fontSize: "16px", margin: "6px 0" }}>
+            KEI, 113 West Plain St, Wayland, MA 01778, USA
+          </div>
+          <div style={{ fontSize: "13.5px", color: "#64748b" }}>
+            (Please add your email and phone # in the check memo section)
+          </div>
+        </div>
+      )}
     </div>
   );
 };

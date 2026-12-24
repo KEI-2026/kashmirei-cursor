@@ -3,6 +3,7 @@ import PayQuicklyForm from "../DonatePart/PayQuicklyForm";
 
 const Donate = () => {
   const [donationMode, setDonationMode] = useState("one-time");
+  const [showCheckInfo, setShowCheckInfo] = useState(false);
 
   return (
     <div style={{ maxWidth: "1050px", margin: "120px auto 40px", padding: "20px", fontFamily: "sans-serif", color: "#555" }}>
@@ -101,7 +102,7 @@ const Donate = () => {
         </p>
       </div>
 
-      <div className="donate-options-title">
+      <div className="donate-options-title"> 
         CONVENIENTLY DONATE USING ONE OF THE SECURE OPTIONS BELOW
       </div>
 
@@ -109,18 +110,27 @@ const Donate = () => {
         <a href="#cc" className="nav-btn">Credit Card</a>
         <a href="https://www.paypal.com/donate?hosted_button_id=X96DRCSXP9K5G" target="_blank" rel="noopener noreferrer" className="nav-btn">Paypal</a>
         <a href="#check-address" className="nav-btn">Zelle: Zelle@kashmirei.org</a>
-        <a href="#check-address" className="nav-btn">Check</a>
+        <button
+          type="button"
+          className="nav-btn"
+          aria-expanded={showCheckInfo}
+          onClick={() => setShowCheckInfo((prev) => !prev)}
+        >
+          Check
+        </button>
       </div>
 
-      <div id="check-address" className="check-address-card">
-        <strong>Donations by Check:</strong> Please make it out to <strong>"Kashmir Education Initiative"</strong> and mail it to:
-        <div style={{ fontWeight: "700", color: "#0f172a", fontSize: "16px", margin: "6px 0" }}>
-          KEI, 113 West Plain St, Wayland, MA 01778, USA
+      {showCheckInfo && (
+        <div id="check-address" className="check-address-card">
+          <strong>Donations by Check:</strong> Please make it out to <strong>"Kashmir Education Initiative"</strong> and mail it to:
+          <div style={{ fontWeight: "700", color: "#0f172a", fontSize: "16px", margin: "6px 0" }}>
+            KEI, 113 West Plain St, Wayland, MA 01778, USA
+          </div>
+          <div style={{ fontSize: "13.5px", color: "#64748b" }}>
+            (Please add your email and phone # in the check memo section)
+          </div>
         </div>
-        <div style={{ fontSize: "13.5px", color: "#64748b" }}>
-          (Please add your email and phone # in the check memo section)
-        </div>
-      </div>
+      )}
 
       <div id="cc" style={{ marginTop: "30px" }}>
         <div className="donate-mode-toggle" role="tablist" aria-label="Donation frequency">

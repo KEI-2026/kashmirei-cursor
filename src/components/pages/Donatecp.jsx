@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
 
 const Donatecp = () => {
+  const [showCheckInfo, setShowCheckInfo] = useState(false);
   return (
     <div style={{ maxWidth: "1050px", margin: "120px auto 40px", padding: "20px", fontFamily: "sans-serif", color: "#555" }}>
       <style dangerouslySetInnerHTML={{__html: `
@@ -78,18 +79,27 @@ const Donatecp = () => {
         <a href="#cc" className="nav-btn">Credit Card</a>
         <a href="https://www.paypal.com/donate?hosted_button_id=X96DRCSXP9K5G" target="_blank" rel="noopener noreferrer" className="nav-btn">Paypal</a>
         <a href="#check-address" className="nav-btn">Zelle: Zelle@kashmirei.org</a>
-        <a href="#check-address" className="nav-btn">Check</a>
+        <button
+          type="button"
+          className="nav-btn"
+          aria-expanded={showCheckInfo}
+          onClick={() => setShowCheckInfo((prev) => !prev)}
+        >
+          Check
+        </button>
       </div>
 
-      <div id="check-address" className="check-address-card">
-        <strong>Donations by Check:</strong> Please make it out to <strong>"Kashmir Education Initiative"</strong> and mail it to:
-        <div style={{ fontWeight: "700", color: "#0f172a", fontSize: "16px", margin: "6px 0" }}>
-          KEI, 113 West Plain St, Wayland, MA 01778, USA
+      {showCheckInfo && (
+        <div id="check-address" className="check-address-card">
+          <strong>Donations by Check:</strong> Please make it out to <strong>"Kashmir Education Initiative"</strong> and mail it to:
+          <div style={{ fontWeight: "700", color: "#0f172a", fontSize: "16px", margin: "6px 0" }}>
+            KEI, 113 West Plain St, Wayland, MA 01778, USA
+          </div>
+          <div style={{ fontSize: "13.5px", color: "#64748b" }}>
+            (Please add your email and phone # in the check memo section)
+          </div>
         </div>
-        <div style={{ fontSize: "13.5px", color: "#64748b" }}>
-          (Please add your email and phone # in the check memo section)
-        </div>
-      </div>
+      )}
 
       <div id="cc" className="embed-container">
         <iframe src="https://connect.clickandpledge.com/w/Form/b47876eb-7004-44d4-8d6e-e85eca06e133" frameBorder="0" allowFullScreen></iframe>
